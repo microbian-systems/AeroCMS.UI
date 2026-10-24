@@ -55,6 +55,7 @@ patchedDependencies:
   partysocket@1.1.18: patches/partysocket@1.1.18.patch
 
 enablePrePostScripts: true
+ignoreWorkspaceCycles: true
 
 packages:
   - packages/*

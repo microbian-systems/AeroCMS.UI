@@ -22,6 +22,7 @@
     "@emdash-cms/plugin-color": "workspace:*",
     "@emdash-cms/plugin-cli": "workspace:*",
     "@emdash-cms/plugin-mcp-smoke": "workspace:*",
+    "@emdash-cms/plugin-puck": "workspace:*",
     "astro": "catalog:",
     "emdash": "workspace:*",
     "react": "catalog:",

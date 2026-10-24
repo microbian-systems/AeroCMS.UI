@@ -76,7 +76,7 @@ import {
 } from "./ContentSettingsPanel.js";
 import { focusDocumentStart } from "./editor/BlockCommands.js";
 import { EditorDraftPatchPreview } from "./EditorDraftPatchPreview.js";
-import { ImageFieldRenderer, type ImageFieldValue } from "./ImageFieldRenderer.js";
+import { ImageFieldRenderer, mediaDisplayUrl, type ImageFieldValue } from "./ImageFieldRenderer.js";
 import { NonListFieldValue, isNonListValue } from "./NonListFieldValue.js";
 import { PluginFieldErrorBoundary } from "./PluginFieldErrorBoundary.js";
 import { PublishingScheduleDialog } from "./PublishingDateTimeEditor.js";
@@ -540,6 +540,26 @@ export function ContentEditor({
 	const [isDistractionFree, setIsDistractionFree] = React.useState(false);
 	const [formData, setFormData] = React.useState<Record<string, unknown>>(
 		() => item?.data ?? (isNew ? defaultFieldValues(fields) : {}),
+	);
+	const pluginEntryFields = React.useMemo(
+		() =>
+			Object.entries(fields)
+				.filter(([, descriptor]) =>
+					["string", "number", "select", "datetime", "url", "image"].includes(descriptor.kind),
+				)
+				.map(([name, descriptor]) => ({
+					name,
+					label: getFieldLabel(name, descriptor),
+					kind: descriptor.kind,
+					value:
+						descriptor.kind === "image" && formData[name] && typeof formData[name] === "object"
+							? {
+									...(formData[name] as ImageFieldValue),
+									previewUrl: mediaDisplayUrl(formData[name] as ImageFieldValue),
+								}
+							: formData[name],
+				})),
+		[fields, formData],
 	);
 	const editorGenerationRef = React.useRef(0);
 	const editorIdentity = `${collection}:${item?.id ?? "new"}:${item?.locale ?? entryLocale ?? ""}`;
@@ -1784,6 +1804,8 @@ export function ContentEditor({
 											<FieldRenderer
 												key={fieldKey}
 												name={name}
+												entryContext={item?.id ? { collection, id: item.id } : undefined}
+												entryFields={pluginEntryFields}
 												field={field}
 												value={formData[name]}
 												onChange={handleFieldChange}
@@ -2225,6 +2247,8 @@ function MobileSettingsCloseButton() {
 }
 
 interface FieldRendererProps {
+	entryFields?: Array<{ name: string; label: string; kind: string; value: unknown }>;
+	entryContext?: { collection: string; id: string };
 	name: string;
 	field: FieldDescriptor;
 	value: unknown;
@@ -2270,6 +2294,8 @@ interface FieldRendererProps {
  * Render field based on type
  */
 function FieldRenderer({
+	entryFields,
+	entryContext,
 	name,
 	field,
 	value,
@@ -2333,20 +2359,28 @@ function FieldRenderer({
 						options?: Array<{ value: string; label: string }> | Record<string, unknown>;
 						validation?: Record<string, unknown>;
 						minimal?: boolean;
+						readOnly?: boolean;
+						entryContext?: { collection: string; id: string };
+						entryFields?: Array<{ name: string; label: string; kind: string; value: unknown }>;
 				  }>
 				| undefined;
 			if (typeof PluginField === "function") {
 				return (
 					<PluginFieldErrorBoundary fieldKind={field.kind}>
 						<PluginField
+							entryFields={entryFields}
+							entryContext={entryContext}
 							value={value}
-							onChange={handleChange}
+							onChange={(next) => {
+								if (!readOnly) handleChange(next);
+							}}
 							label={label}
 							id={id}
 							required={field.required}
 							options={field.options}
 							validation={field.validation}
 							minimal={minimal}
+							readOnly={readOnly}
 						/>
 					</PluginFieldErrorBoundary>
 				);

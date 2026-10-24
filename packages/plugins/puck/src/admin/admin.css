@@ -1,0 +1,510 @@
+.puck-admin {
+	--puck-color-surface: var(--color-kumo-base);
+	--puck-color-surface-muted: var(--color-kumo-elevated);
+	--puck-color-surface-subtle: var(--color-kumo-tint);
+	--puck-color-surface-inverse: var(--text-color-kumo-default);
+	--puck-color-border: var(--color-kumo-line);
+	--puck-color-border-hover: var(--text-color-kumo-subtle);
+	--puck-color-border-muted: var(--color-kumo-line);
+	--puck-color-text: var(--text-color-kumo-default);
+	--puck-color-text-secondary: var(--text-color-kumo-strong);
+	--puck-color-text-muted: var(--text-color-kumo-subtle);
+	--puck-color-text-subtle: var(--text-color-kumo-inactive);
+	--puck-color-text-inverse: var(--color-kumo-base);
+	--puck-color-interactive: var(--text-color-kumo-link);
+	--puck-color-interactive-hover: var(--text-color-kumo-link);
+	--puck-color-interactive-active: var(--text-color-kumo-link);
+	--puck-color-interactive-soft: var(--color-kumo-tint);
+	--puck-color-interactive-soft-hover: var(--color-kumo-fill);
+	--puck-color-interactive-subtle: var(--color-kumo-fill);
+	--puck-color-interactive-neutral-hover: var(--color-kumo-tint);
+	--puck-color-focus-ring: var(--text-color-kumo-link);
+}
+.puck-admin {
+	color: var(--text-color-kumo-default);
+	background: var(--color-kumo-base);
+	padding: 20px;
+	border-radius: 12px;
+}
+.puck-admin > h1,
+.puck-toolbar h1 {
+	font-size: 1.6rem;
+	font-weight: 650;
+}
+.puck-toolbar {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	flex-wrap: wrap;
+	margin-block-end: 16px;
+}
+.puck-admin > p {
+	margin-block: 12px;
+}
+.puck-admin button {
+	cursor: pointer;
+}
+.puck-toolbar > button,
+.puck-menu-field > button,
+.puck-admin > button,
+.puck-page-list td button,
+.puck-list-filters button,
+.puck-template-dialog form > footer button {
+	padding: 8px 12px;
+	border: 1px solid var(--color-kumo-line);
+	border-radius: 6px;
+	background: var(--color-kumo-elevated);
+	color: var(--text-color-kumo-default);
+}
+.puck-menu-field {
+	display: grid;
+	gap: 8px;
+	min-inline-size: 0;
+}
+.puck-menu-field select {
+	inline-size: 100%;
+	padding: 8px;
+	border: 1px solid var(--puck-color-border);
+	border-radius: 6px;
+	background: var(--puck-color-surface);
+	color: var(--puck-color-text);
+}
+.puck-menu-field a {
+	color: var(--puck-color-interactive);
+	text-decoration: underline;
+}
+.puck-toolbar > button:disabled,
+.puck-admin > button:disabled,
+.puck-media button:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+.puck-meta {
+	display: flex;
+	gap: 16px;
+	flex-wrap: wrap;
+	border: 0;
+	padding: 0;
+	margin-block-end: 18px;
+}
+.puck-meta label,
+.puck-routing label {
+	display: flex;
+	flex: 1 1 200px;
+	flex-direction: column;
+	gap: 5px;
+	font-size: 14px;
+}
+.puck-routing label:has(> input[type="checkbox"]) {
+	flex-direction: row;
+	align-items: center;
+	gap: 8px;
+}
+.puck-meta input,
+.puck-routing input,
+.puck-routing select,
+.puck-site select,
+.puck-meta textarea {
+	border: 1px solid var(--color-kumo-line);
+	padding: 9px;
+	border-radius: 6px;
+	color: var(--text-color-kumo-default);
+	background: var(--color-kumo-control);
+}
+.puck-site .puck-public-info > button,
+.puck-site details > button {
+	padding: 8px 12px;
+	margin-inline-end: 8px;
+	border: 1px solid var(--color-kumo-line);
+	border-radius: 6px;
+	background: var(--color-kumo-elevated);
+}
+.puck-site details {
+	margin-block: 16px;
+}
+.puck-site .puck-public-info ul {
+	margin-block: 12px;
+	padding-inline-start: 24px;
+}
+.puck-page-list {
+	inline-size: 100%;
+	text-align: start;
+	border-collapse: collapse;
+}
+.puck-page-list th,
+.puck-page-list td {
+	padding: 12px;
+	border-block-end: 1px solid var(--color-kumo-line);
+}
+.puck-error {
+	padding: 12px;
+	background: var(--color-kumo-base);
+	color: var(--text-color-kumo-danger);
+}
+.puck-media > img {
+	max-inline-size: 100%;
+	max-block-size: 140px;
+	object-fit: contain;
+}
+.puck-media-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	margin-block: 10px;
+	max-block-size: 360px;
+	overflow: auto;
+}
+.puck-media-grid img {
+	inline-size: 100%;
+	block-size: 80px;
+	object-fit: cover;
+}
+.puck-expanded {
+	position: fixed;
+	inset: 12px;
+	z-index: 100;
+	overflow: auto;
+	box-shadow: 0 0 0 100vmax #0008;
+}
+.puck-canvas-busy {
+	pointer-events: none;
+	opacity: 0.7;
+}
+.puck-dialog {
+	inline-size: calc(100vw - 32px);
+	max-inline-size: none;
+	block-size: calc(100vh - 32px);
+	max-block-size: none;
+	border: 0;
+	margin: auto;
+}
+.puck-dialog::backdrop {
+	background: #0008;
+}
+
+.puck-public-info {
+	margin-block: 16px;
+}
+.puck-public-info a {
+	color: var(--text-color-kumo-link);
+	text-decoration: underline;
+}
+.puck-theme {
+	border: 1px solid var(--color-kumo-line);
+	border-radius: 8px;
+	padding: 12px;
+	margin-block-end: 16px;
+}
+.puck-theme summary {
+	cursor: pointer;
+	font-weight: 600;
+}
+.puck-theme p {
+	margin-block: 12px;
+}
+.puck-theme-fields {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 16px;
+	border: 0;
+	padding: 0;
+}
+.puck-theme-fields label {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	font-size: 14px;
+}
+.puck-theme-fields select,
+.puck-theme-fields input[type="text"] {
+	padding: 6px;
+	border: 1px solid var(--color-kumo-line);
+	border-radius: 4px;
+	background: var(--color-kumo-control);
+	color: var(--text-color-kumo-default);
+	min-inline-size: 0;
+	inline-size: 100%;
+}
+.puck-color-field {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+}
+.puck-color-field input[type="color"] {
+	inline-size: 36px;
+	block-size: 32px;
+	flex-shrink: 0;
+}
+.puck-theme-fields .puck-theme-check {
+	flex-direction: row;
+	align-items: center;
+}
+.puck-theme-fields [aria-invalid="true"] {
+	outline: 2px solid var(--text-color-kumo-danger);
+}
+
+.puck-toolbar :is(button, a):focus-visible,
+.puck-meta :is(input, textarea):focus-visible,
+.puck-custom-field :is(button, input, select, summary):focus-visible {
+	outline: 2px solid var(--text-color-kumo-link);
+	outline-offset: 3px;
+}
+.puck-appearance {
+	display: grid;
+	gap: 12px;
+	min-inline-size: 0;
+}
+.puck-breakpoint-controls {
+	display: grid;
+	gap: 12px;
+	min-inline-size: 0;
+}
+.puck-appearance-color {
+	display: grid;
+	gap: 6px;
+}
+.puck-appearance input {
+	inline-size: 100%;
+	min-inline-size: 0;
+}
+/* Host color-scheme changes must not restyle the page inside Puck's preview. */
+html:has(#frame-root) {
+	color-scheme: light !important;
+}
+body:has(#frame-root) {
+	background: white;
+	color: #172033;
+}
+
+.puck-preview {
+	background: white;
+	color: #172033;
+	color-scheme: light;
+}
+.puck-richtext-links,
+.puck-richtext-links-form {
+	display: flex;
+	flex-basis: 100%;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding: 8px;
+}
+.puck-richtext-links-form {
+	flex-direction: column;
+}
+.puck-richtext-menu [data-puck-rte-menu] {
+	flex-wrap: wrap;
+	overflow: visible;
+}
+.puck-richtext-menu-inline {
+	max-inline-size: min(32rem, calc(100vw - 32px));
+}
+.puck-richtext-menu-inline label {
+	color: inherit;
+}
+
+.puck-custom-field {
+	border: 0;
+	margin: 0;
+	padding: 0;
+	min-inline-size: 0;
+}
+
+.puck-media {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-inline-size: 0;
+}
+.puck-media section {
+	min-inline-size: 0;
+}
+.puck-media section > label {
+	display: block;
+	margin-block: 8px 4px;
+}
+.puck-media input[type="file"] {
+	max-inline-size: 100%;
+	font-size: 0.85em;
+}
+.puck-media-grid button {
+	flex-direction: column;
+	block-size: auto;
+	min-inline-size: 0;
+	white-space: normal;
+	padding: 8px;
+}
+.puck-media-grid span,
+.puck-media-selected {
+	overflow-wrap: anywhere;
+	font-size: 0.85em;
+}
+
+.puck-template-dialog {
+	inline-size: min(48rem, calc(100vw - 32px));
+	max-block-size: 85vh;
+	margin: auto;
+	padding: 24px;
+	border: 1px solid #b5becd;
+	border-radius: 12px;
+	background: #fff;
+	color: #18202d;
+	text-align: start;
+	overflow: auto;
+	font:
+		16px/1.5 system-ui,
+		sans-serif;
+}
+.puck-template-dialog::backdrop {
+	background: rgb(0 0 0 / 45%);
+}
+.puck-history-list {
+	max-block-size: 22rem;
+	overflow: auto;
+	padding-inline-start: 0;
+}
+.puck-history-dialog pre {
+	max-block-size: 20rem;
+	overflow: auto;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	font-size: 0.8rem;
+}
+.puck-template-dialog header,
+.puck-template-dialog li,
+.puck-template-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+.puck-template-dialog h2 {
+	font-size: 1.3rem;
+	font-weight: 650;
+}
+.puck-template-dialog h3 {
+	font-size: 1.1rem;
+	font-weight: 650;
+	margin-block: 24px 12px;
+}
+.puck-template-dialog p {
+	margin-block: 12px;
+}
+.puck-template-dialog input {
+	display: block;
+	inline-size: 100%;
+	border: 1px solid #8995a8;
+	border-radius: 6px;
+	padding: 8px;
+	margin-block: 6px 12px;
+}
+.puck-template-dialog ul {
+	padding: 0;
+	list-style: none;
+}
+.puck-template-dialog li {
+	padding-block: 12px;
+	border-block-end: 1px solid #dce0e7;
+}
+.puck-template-dialog strong {
+	overflow-wrap: anywhere;
+}
+.puck-template-dialog small {
+	display: block;
+}
+.puck-template-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 12px;
+}
+.puck-template-actions {
+	justify-content: flex-start;
+}
+.puck-template-manage {
+	margin-block-start: 16px;
+	padding: 16px;
+	border: 1px solid #b5becd;
+	border-radius: 8px;
+}
+.puck-template-dialog [role="alert"] {
+	color: #a12222;
+}
+
+.puck-recovery {
+	border: 1px solid var(--color-kumo-line);
+	padding: 12px;
+	margin-block: 12px;
+	border-radius: 6px;
+}
+.puck-recovery p,
+.puck-recovery li {
+	margin-block: 8px;
+}
+.puck-recovery h2 {
+	font-weight: 650;
+}
+
+.puck-list-filters,
+.puck-list-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: end;
+}
+.puck-list-filters label,
+.puck-template-dialog form > label {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.puck-page-list small {
+	display: block;
+	opacity: 0.7;
+}
+.puck-list-actions {
+	align-items: center;
+}
+.puck-template-dialog form > footer {
+	display: flex;
+	justify-content: end;
+	gap: 8px;
+	margin-block-start: 16px;
+}
+
+.puck-list-filters input,
+.puck-list-filters select {
+	padding: 8px 12px;
+	border: 1px solid var(--color-kumo-line);
+	border-radius: 6px;
+	background: var(--color-kumo-elevated);
+	color: var(--text-color-kumo-default);
+}
+.puck-page-list td {
+	overflow-wrap: anywhere;
+}
+
+.puck-page-list td:nth-child(3) {
+	white-space: nowrap;
+}
+
+.puck-binding-fields {
+	border: 0;
+	margin: 0;
+	padding: 0;
+	min-inline-size: 0;
+}
+.puck-binding-fields legend {
+	font-weight: 600;
+	margin-block-end: 0.5rem;
+}
+.puck-transfer-preview {
+	max-block-size: 24rem;
+	overflow: auto;
+	border: 1px solid var(--color-kumo-line);
+	padding: 1rem;
+	margin-block: 1rem;
+}
+.puck-field-transfer {
+	margin-block: 0.5rem;
+}

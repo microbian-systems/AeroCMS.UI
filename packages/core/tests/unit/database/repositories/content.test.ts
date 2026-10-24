@@ -393,6 +393,26 @@ describe("ContentRepository", () => {
 	});
 
 	describe("delete()", () => {
+		it("refuses stale trash requests and advances the revision when deletion succeeds", async () => {
+			const created = await repo.create(createPostFixture());
+			const edited = await repo.update("post", created.id, {
+				data: { title: "Keep this newer edit" },
+			});
+			await expect(
+				repo.delete("post", created.id, { version: created.version, updatedAt: created.updatedAt }),
+			).rejects.toThrow(ContentMutationConflictError);
+			expect((await repo.findById("post", created.id))?.data.title).toBe("Keep this newer edit");
+			expect(
+				await repo.delete("post", created.id, {
+					version: edited!.version,
+					updatedAt: edited!.updatedAt,
+				}),
+			).toBe(true);
+			const trashed = await repo.findByIdOrSlugIncludingTrashed("post", created.id);
+			expect(trashed?.version).toBe(edited!.version + 1);
+			expect(await repo.findById("post", created.id)).toBeNull();
+		});
+
 		it("should soft delete content", async () => {
 			const input = createPostFixture();
 			const created = await repo.create(input);

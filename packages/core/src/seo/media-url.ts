@@ -13,6 +13,21 @@
  */
 const TRAILING_SLASH_RE = /\/$/;
 const ABSOLUTE_URL_RE = /^https?:\/\//i;
+const UNSAFE_URL_RE = /[\s\\]/;
+
+/** Safe canonical destinations for discovery links; reject executable or credential-bearing URLs. */
+export function safeDiscoveryUrl(value: string | null | undefined): string | null {
+	if (!value || UNSAFE_URL_RE.test(value) || value.includes("#")) return null;
+	if (value.startsWith("/") && !value.startsWith("//")) return value;
+	try {
+		const url = new URL(value);
+		return ["https:", "http:"].includes(url.protocol) && !url.username && !url.password
+			? url.href
+			: null;
+	} catch {
+		return null;
+	}
+}
 
 export function buildSeoImageUrl(imageRef: string, siteUrl?: string): string {
 	// Already absolute — use as-is.

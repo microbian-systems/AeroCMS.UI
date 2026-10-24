@@ -1,0 +1,143 @@
+/* Keep in sync with the responsive property allowlist in core/responsive.ts. */
+@media (max-width: 1023px) {
+	.puck-content .puck-t-color {
+		color: var(--puck-t-color) !important;
+	}
+	.puck-content .puck-t-background-color {
+		background-color: var(--puck-t-background-color) !important;
+	}
+	.puck-content .puck-t-text-align {
+		text-align: var(--puck-t-text-align) !important;
+	}
+	.puck-content .puck-t-padding {
+		padding: var(--puck-t-padding) !important;
+	}
+	.puck-content .puck-t-margin-block-start {
+		margin-block-start: var(--puck-t-margin-block-start) !important;
+	}
+	.puck-content .puck-t-margin-block-end {
+		margin-block-end: var(--puck-t-margin-block-end) !important;
+	}
+	.puck-content .puck-t-border-width {
+		border-width: var(--puck-t-border-width) !important;
+	}
+	.puck-content .puck-t-border-style {
+		border-style: var(--puck-t-border-style) !important;
+	}
+	.puck-content .puck-t-border-color {
+		border-color: var(--puck-t-border-color) !important;
+	}
+	.puck-content .puck-t-border-radius {
+		border-radius: var(--puck-t-border-radius) !important;
+	}
+	.puck-content .puck-t-inline-size {
+		inline-size: var(--puck-t-inline-size) !important;
+	}
+	.puck-content .puck-t-font-size {
+		font-size: var(--puck-t-font-size) !important;
+	}
+	.puck-content .puck-t-line-height {
+		line-height: var(--puck-t-line-height) !important;
+	}
+	.puck-content .puck-t-margin-inline-start {
+		margin-inline-start: var(--puck-t-margin-inline-start) !important;
+	}
+	.puck-content .puck-t-margin-inline-end {
+		margin-inline-end: var(--puck-t-margin-inline-end) !important;
+	}
+	.puck-content .puck-t-gap {
+		gap: var(--puck-t-gap) !important;
+	}
+	.puck-content .puck-t-max-inline-size {
+		max-inline-size: var(--puck-t-max-inline-size) !important;
+	}
+	.puck-content .puck-t-flex-direction {
+		flex-direction: var(--puck-t-flex-direction) !important;
+	}
+	.puck-content .puck-t-justify-content {
+		justify-content: var(--puck-t-justify-content) !important;
+	}
+	.puck-content .puck-t-align-items {
+		align-items: var(--puck-t-align-items) !important;
+	}
+	.puck-content .puck-t-flex-wrap {
+		flex-wrap: var(--puck-t-flex-wrap) !important;
+	}
+	.puck-content .puck-t-grid-count {
+		--puck-grid-count: var(--puck-t-grid-count) !important;
+	}
+	.puck-content .puck-t-column-span {
+		--puck-column-span: var(--puck-t-column-span) !important;
+	}
+}
+@media (max-width: 600px) {
+	.puck-content .puck-m-color {
+		color: var(--puck-m-color) !important;
+	}
+	.puck-content .puck-m-background-color {
+		background-color: var(--puck-m-background-color) !important;
+	}
+	.puck-content .puck-m-text-align {
+		text-align: var(--puck-m-text-align) !important;
+	}
+	.puck-content .puck-m-padding {
+		padding: var(--puck-m-padding) !important;
+	}
+	.puck-content .puck-m-margin-block-start {
+		margin-block-start: var(--puck-m-margin-block-start) !important;
+	}
+	.puck-content .puck-m-margin-block-end {
+		margin-block-end: var(--puck-m-margin-block-end) !important;
+	}
+	.puck-content .puck-m-border-width {
+		border-width: var(--puck-m-border-width) !important;
+	}
+	.puck-content .puck-m-border-style {
+		border-style: var(--puck-m-border-style) !important;
+	}
+	.puck-content .puck-m-border-color {
+		border-color: var(--puck-m-border-color) !important;
+	}
+	.puck-content .puck-m-border-radius {
+		border-radius: var(--puck-m-border-radius) !important;
+	}
+	.puck-content .puck-m-inline-size {
+		inline-size: var(--puck-m-inline-size) !important;
+	}
+	.puck-content .puck-m-font-size {
+		font-size: var(--puck-m-font-size) !important;
+	}
+	.puck-content .puck-m-line-height {
+		line-height: var(--puck-m-line-height) !important;
+	}
+	.puck-content .puck-m-margin-inline-start {
+		margin-inline-start: var(--puck-m-margin-inline-start) !important;
+	}
+	.puck-content .puck-m-margin-inline-end {
+		margin-inline-end: var(--puck-m-margin-inline-end) !important;
+	}
+	.puck-content .puck-m-gap {
+		gap: var(--puck-m-gap) !important;
+	}
+	.puck-content .puck-m-max-inline-size {
+		max-inline-size: var(--puck-m-max-inline-size) !important;
+	}
+	.puck-content .puck-m-flex-direction {
+		flex-direction: var(--puck-m-flex-direction) !important;
+	}
+	.puck-content .puck-m-justify-content {
+		justify-content: var(--puck-m-justify-content) !important;
+	}
+	.puck-content .puck-m-align-items {
+		align-items: var(--puck-m-align-items) !important;
+	}
+	.puck-content .puck-m-flex-wrap {
+		flex-wrap: var(--puck-m-flex-wrap) !important;
+	}
+	.puck-content .puck-m-grid-count {
+		--puck-grid-count: var(--puck-m-grid-count) !important;
+	}
+	.puck-content .puck-m-column-span {
+		--puck-column-span: var(--puck-m-column-span) !important;
+	}
+}

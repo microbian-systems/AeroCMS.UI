@@ -1,0 +1,50 @@
+---
+import NativeHarness from "./NativeHarness.js";
+import AcceptanceHarness from "./AcceptanceHarness.js";
+import FieldDialogHarness from "./FieldDialogHarness.js";
+if (!import.meta.env.DEV || !Astro.locals.user || Astro.locals.user.role < 40)
+	return new Response("Not found", { status: 404 });
+---
+
+<html lang="en">
+	<head
+		><title>Puck native extension verification</title><meta
+			name="viewport"
+			content="width=device-width, initial-scale=1"
+		/></head
+	><body
+		>{
+			Astro.url.searchParams.get("suite") === "field-dialog" ? (
+				<FieldDialogHarness client:only="react" />
+			) : Astro.url.searchParams.get("suite") === "acceptance" ? (
+				<AcceptanceHarness client:only="react" />
+			) : (
+				<NativeHarness client:only="react" />
+			)
+		}</body>
+</html>
+<style is:global>
+	body {
+		margin: 0;
+		font-family: system-ui;
+		--color-kumo-base: #fff;
+		--color-kumo-elevated: #f8fafc;
+		--color-kumo-line: #cbd5e1;
+		--color-kumo-control: #fff;
+		--color-kumo-tint: #eef2ff;
+		--color-kumo-fill: #e2e8f0;
+		--text-color-kumo-default: #172033;
+		--text-color-kumo-strong: #334155;
+		--text-color-kumo-subtle: #475569;
+		--text-color-kumo-link: #234ac7;
+		--text-color-kumo-inactive: #64748b;
+	}
+	output {
+		display: block;
+		max-height: 80px;
+		overflow: auto;
+		font-size: 12px;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+</style>

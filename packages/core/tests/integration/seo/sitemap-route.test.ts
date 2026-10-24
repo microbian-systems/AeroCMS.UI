@@ -18,6 +18,7 @@ import { GET as getSitemapIndex } from "../../../src/astro/routes/sitemap.xml.js
 import { createDatabase } from "../../../src/database/connection.js";
 import { runMigrations } from "../../../src/database/migrations/runner.js";
 import { ContentRepository } from "../../../src/database/repositories/content.js";
+import { SeoRepository } from "../../../src/database/repositories/seo.js";
 import type { Database } from "../../../src/database/types.js";
 import { setI18nConfig } from "../../../src/i18n/config.js";
 import { _resetAstroI18nCacheForTests } from "../../../src/i18n/resolve.js";
@@ -136,6 +137,29 @@ describe("sitemap-[collection].xml route", () => {
 
 		const res = await getSitemap(mockContext({ collectionSlug: "post", db }));
 		expect(res.status).toBe(404);
+	});
+
+	it("uses canonical page addresses and excludes external or unsafe destinations", async () => {
+		const seo = new SeoRepository(db);
+		for (const [slug, canonical] of [
+			["routed", "/services/consulting"],
+			["external", "https://other.example/article"],
+			["unsafe", "javascript:alert(1)"],
+			["fragment", "/services#part"],
+		] as const) {
+			const item = await repo.create({
+				type: "post",
+				slug,
+				data: { title: slug },
+				status: "published",
+			});
+			await seo.upsert("post", item.id, { canonical });
+		}
+		const response = await getSitemap(mockContext({ collectionSlug: "post", db }));
+		const xml = await response.text();
+		expect(xml).toContain("<loc>http://localhost:4321/services/consulting</loc>");
+		expect(xml).not.toContain("/blog/routed");
+		expect(xml.match(/<url>/g)).toHaveLength(1);
 	});
 
 	it("renders a non-i18n sitemap with one <url> per row", async () => {

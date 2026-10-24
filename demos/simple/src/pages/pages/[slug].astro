@@ -9,6 +9,8 @@ import { PortableText } from "emdash/ui";
 import Base from "../../layouts/Base.astro";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
 import "../../styles/prose.css";
+import { resolveVisualPath } from "@emdash-cms/plugin-puck/astro";
+import PageShell from "../../puck/PageShell.astro";
 
 const slug = decodeSlug(Astro.params.slug);
 
@@ -18,20 +20,23 @@ if (!slug) {
 
 const { entry: page, cacheHint } = await getEmDashEntry("pages", slug);
 
-if (!page) {
+const visual = !page ? await resolveVisualPath(Astro.locals, Astro.url) : null;
+if (visual?.redirect) return Astro.redirect(visual.redirect, 301);
+if (!page && !visual?.page) {
 	return Astro.rewrite("/404");
 }
 
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+if (visual?.page) Astro.response.headers.set("Cache-Control", "no-store");
+else if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings());
-const seo = getSeoMeta(page, {
+const seo = page ? getSeoMeta(page, {
 	siteTitle,
 	siteUrl: Astro.url.origin,
 	path: Astro.url.pathname.replace(/\/$/, ""),
-});
+}) : null;
 ---
 
-<Base
+{visual?.page ? <PageShell page={visual.page} /> : page && seo && <Base
 	title={seo.title}
 	pageTitle={seo.ogTitle}
 	description={seo.description}
@@ -50,7 +55,7 @@ const seo = getSeoMeta(page, {
 			</div>
 		</div>
 	</article>
-</Base>
+</Base>}
 
 <style>
 	.page {

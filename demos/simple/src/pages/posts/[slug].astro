@@ -16,6 +16,11 @@ import { formatDate } from "../../utils/locale";
 import { getReadingTime } from "../../utils/reading-time";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
 import "../../styles/prose.css";
+import {
+	PuckFieldContent,
+	protectEntryPreview,
+	protectContentQueries,
+} from "@emdash-cms/plugin-puck/astro";
 
 const slug = decodeSlug(Astro.params.slug);
 
@@ -30,6 +35,11 @@ if (!post) {
 }
 
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+protectEntryPreview(Astro);
+protectContentQueries(
+	Astro,
+	(post.data as unknown as Record<string, unknown>).visual,
+);
 
 // Get featured image URL for OG fallback
 // The image may have src (external) or meta.storageKey (local)
@@ -236,6 +246,11 @@ const hasHeadings = (post.data.content ?? []).some(
 					<div class="prose" data-post-content>
 						<PortableText value={post.data.content} />
 					</div>
+					<PuckFieldContent
+						entry={post}
+						field="visual"
+						bindingFields={["title", "excerpt", "featured_image"]}
+					/>
 
 					<section class="post-comments" aria-labelledby="comments-title">
 						<h2 id="comments-title" class="eyebrow">Discussion</h2>

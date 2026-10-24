@@ -1960,12 +1960,14 @@ export async function handleContentDelete(
 	db: Kysely<Database>,
 	collection: string,
 	id: string,
+	options: { _rev?: string } = {},
 ): Promise<ApiResult<{ deleted: true; id: string }>> {
 	try {
+		const expectedRevision = decodeRevisionPrecondition(options._rev);
 		const result = await withTransaction(db, async (trx) => {
 			const repo = new ContentRepository(trx);
 			const resolvedId = (await resolveId(repo, collection, id)) ?? id;
-			const deleted = await repo.delete(collection, resolvedId);
+			const deleted = await repo.delete(collection, resolvedId, expectedRevision);
 			if (deleted) {
 				await new EntryLockRepository(trx).releaseEntry(collection, resolvedId);
 			}
@@ -1987,6 +1989,8 @@ export async function handleContentDelete(
 			data: { deleted: true, id: result.id },
 		};
 	} catch (error) {
+		if (error instanceof ContentMutationConflictError)
+			return { success: false, error: { code: "CONFLICT", message: error.message } };
 		console.error("Content delete error:", error);
 		return {
 			success: false,
@@ -2064,8 +2068,10 @@ export async function handleContentPermanentDelete(
 	db: Kysely<Database>,
 	collection: string,
 	id: string,
+	options: { _rev?: string } = {},
 ): Promise<ApiResult<{ deleted: true; id: string }>> {
 	try {
+		const expectedRevision = decodeRevisionPrecondition(options._rev);
 		const repo = new ContentRepository(db);
 		const resolvedId = (await resolveIdIncludingTrashed(repo, collection, id)) ?? id;
 
@@ -2079,6 +2085,8 @@ export async function handleContentPermanentDelete(
 			// what belongs to it and then reports it was never found — and nothing
 			// throws, so the clear stands even where the transaction is real.
 			if (!item || item.deletedAt === null) return false;
+			const check = validateRev(options._rev, item);
+			if (!check.valid) throw new ContentMutationConflictError(check.message);
 
 			// Term assignments and reference edges are keyed by translation_group, so
 			// they belong to the group rather than to this row. They go only once no
@@ -2100,7 +2108,7 @@ export async function handleContentPermanentDelete(
 				await new RelationRepository(trx).clearReferencesForGroup(item.translationGroup);
 			}
 
-			const wasDeleted = await trxRepo.permanentDelete(collection, resolvedId);
+			const wasDeleted = await trxRepo.permanentDelete(collection, resolvedId, expectedRevision);
 
 			if (wasDeleted) {
 				// Clean up SEO data for permanently deleted content
@@ -2139,6 +2147,8 @@ export async function handleContentPermanentDelete(
 			data: { deleted: true, id: resolvedId },
 		};
 	} catch (error) {
+		if (error instanceof ContentMutationConflictError)
+			return { success: false, error: { code: "CONFLICT", message: error.message } };
 		console.error("Content permanent delete error:", error);
 		return {
 			success: false,
@@ -2436,6 +2446,7 @@ export async function handleContentPublish(
 	id: string,
 	options: {
 		publishedAt?: string;
+		seo?: ContentSeoInput;
 		requireScheduledDue?: boolean;
 		expectedScheduledAt?: string;
 		_rev?: string;
@@ -2526,6 +2537,10 @@ export async function handleContentPublish(
 				expectedRevision,
 				options.currentTime,
 			);
+
+			if (options.seo && (await collectionHasSeo(trx, collection))) {
+				await new SeoRepository(trx).upsert(collection, resolvedId, options.seo);
+			}
 
 			if (
 				publishConfig.supportsRevisions &&

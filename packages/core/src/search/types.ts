@@ -64,6 +64,8 @@ export interface CollectionSearchOptions {
  * A single search result
  */
 export interface SearchResult {
+	/** Validated published canonical address, when configured. */
+	url?: string;
 	/** Collection the result belongs to */
 	collection: string;
 	/** Entry ID */
@@ -113,6 +115,8 @@ export interface SuggestOptions {
  * A single suggestion result
  */
 export interface Suggestion {
+	/** Validated published canonical address, when configured. */
+	url?: string;
 	/** Collection the suggestion belongs to */
 	collection: string;
 	/** Entry ID */

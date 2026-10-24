@@ -1612,6 +1612,54 @@ describe("ContentEditor", () => {
 		});
 	});
 
+	it("passes required, options and read-only state to native fields and refuses their writes", async () => {
+		let emit: ((value: unknown) => void) | undefined;
+		const seen: Record<string, unknown>[] = [];
+		const pluginAdmins: PluginAdmins = {
+			probe: {
+				fields: {
+					visual: (props: Record<string, unknown>) => {
+						seen.push(props);
+						emit = props.onChange as (value: unknown) => void;
+						return <output data-testid="native-read-only-value">{String(props.value)}</output>;
+					},
+				},
+			},
+		};
+		const screen = await render(
+			<PluginAdminProvider pluginAdmins={pluginAdmins}>
+				<ContentEditor
+					collection="posts"
+					collectionLabel="Post"
+					readOnly
+					isNew={false}
+					item={makeItem({ data: { visual: "Original" } })}
+					fields={{
+						visual: {
+							kind: "json",
+							label: "Visual",
+							widget: "probe:visual",
+							required: true,
+							options: { profile: "restricted" },
+						},
+					}}
+				/>
+			</PluginAdminProvider>,
+		);
+		await expect
+			.element(screen.getByTestId("native-read-only-value"))
+			.toHaveTextContent("Original");
+		expect(seen.at(-1)).toMatchObject({
+			readOnly: true,
+			required: true,
+			options: { profile: "restricted" },
+		});
+		await React.act(async () => emit?.("Unexpected change"));
+		await expect
+			.element(screen.getByTestId("native-read-only-value"))
+			.toHaveTextContent("Original");
+	});
+
 	describe("saving", () => {
 		it("save form calls onSave with formData including slug", async () => {
 			const onSave = vi.fn();

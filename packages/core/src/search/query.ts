@@ -13,6 +13,7 @@ import { validateIdentifier } from "../database/validate.js";
 import { resolveConfiguredLocale } from "../i18n/config.js";
 import { localeMatches } from "../i18n/query.js";
 import { getDb } from "../loader.js";
+import { safeDiscoveryUrl } from "../seo/media-url.js";
 import { FTSManager } from "./fts-manager.js";
 import type { CollectionSearchMetadata } from "./fts-manager.js";
 import type {
@@ -320,20 +321,24 @@ async function searchSingleCollection(
 			locale: string;
 			title: string | null;
 			snippet: string | null;
+			url: string | null;
 			score: number;
 		}>`
 		SELECT
 			c.id,
 			c.slug,
 			c.locale,
+			s.seo_canonical AS url,
 			${titleExpr} as title,
 			snippet("${sql.raw(ftsTable)}", 2, '<mark>', '</mark>', '...', 32) as snippet,
 			${sql.raw(bm25Expr)} as score
 		FROM "${sql.raw(ftsTable)}" f
 		JOIN "${sql.raw(contentTable)}" c ON f.id = c.id
+		LEFT JOIN _emdash_seo s ON s.collection = ${collection} AND s.content_id = c.id
 		WHERE "${sql.raw(ftsTable)}" MATCH ${matchQuery}
 		AND c.status = ${status}
 		AND c.deleted_at IS NULL
+		${status === "published" ? sql`AND (s.seo_no_index IS NULL OR s.seo_no_index = 0)` : sql``}
 		${locale ? sql`AND ${localeMatches("c.locale", locale)}` : sql``}
 		ORDER BY score
 		LIMIT ${limit}
@@ -358,6 +363,7 @@ async function searchSingleCollection(
 		id: row.id,
 		slug: row.slug,
 		locale: row.locale,
+		...(safeDiscoveryUrl(row.url) ? { url: safeDiscoveryUrl(row.url)! } : {}),
 		title: row.title ?? undefined,
 		// SQLite's snippet() returns NULL when the targeted column is
 		// NULL for that row — even if the row matched via a different
@@ -461,16 +467,20 @@ export async function getSuggestions(
 			results = await sql<{
 				id: string;
 				slug: string | null;
+				url: string | null;
 				title: string;
 			}>`
 				SELECT
 					c.id,
 					c.slug,
+					s.seo_canonical AS url,
 					${titleExpr} AS title
 				FROM "${sql.raw(ftsTable)}" f
 				JOIN "${sql.raw(contentTable)}" c ON f.id = c.id
+				LEFT JOIN _emdash_seo s ON s.collection = ${collection} AND s.content_id = c.id
 				WHERE "${sql.raw(ftsTable)}" MATCH ${prefixQuery}
 				AND c.status = 'published'
+				AND (s.seo_no_index IS NULL OR s.seo_no_index = 0)
 				AND c.deleted_at IS NULL
 				AND ${titleExpr} IS NOT NULL
 				${locale ? sql`AND ${localeMatches("c.locale", locale)}` : sql``}
@@ -494,6 +504,7 @@ export async function getSuggestions(
 				id: row.id,
 				slug: row.slug,
 				title: row.title,
+				...(safeDiscoveryUrl(row.url) ? { url: safeDiscoveryUrl(row.url)! } : {}),
 			});
 		}
 	}

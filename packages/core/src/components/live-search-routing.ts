@@ -1,4 +1,7 @@
+import { safeDiscoveryUrl } from "../seo/media-url.js";
+
 export interface LiveSearchRoutableResult {
+	url?: string;
 	collection: string;
 	id: string;
 	slug?: string | null;
@@ -14,6 +17,8 @@ export function buildLiveSearchResultUrl(
 	result: LiveSearchRoutableResult,
 	routeMap: LiveSearchRouteMap = {},
 ): string {
+	const canonical = safeDiscoveryUrl(result.url);
+	if (canonical) return canonical;
 	const path = result.slug ?? result.id;
 	const template = routeMap[result.collection];
 

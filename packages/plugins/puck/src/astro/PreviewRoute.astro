@@ -1,0 +1,19 @@
+---
+import { PuckContent, visualSeo } from "./index.js";
+import { resolveVisualPreview } from "./preview.js";
+import PreviewNotice from "./PreviewNotice.astro";
+const preview = await resolveVisualPreview(Astro);
+if (preview instanceof Response) return preview;
+const { page, sections, theme } = preview;
+const meta = visualSeo(page, Astro.url, true);
+---
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><meta name="robots" content="noindex,nofollow,noarchive" /><title>{meta.title}</title><meta name="description" content={meta.description} />{meta.canonical && <link rel="canonical" href={meta.canonical} />}<meta property="og:title" content={meta.ogTitle} /><meta property="og:description" content={meta.ogDescription} />{meta.ogImage && <meta property="og:image" content={meta.ogImage} />}</head>
+  <body>
+    <PreviewNotice preview={preview} />
+    {sections.header && <header><PuckContent document={sections.header} theme={theme} /></header>}
+    <main><PuckContent document={page.document} theme={theme} /></main>
+    {sections.footer && <footer><PuckContent document={sections.footer} theme={theme} /></footer>}
+  </body>
+</html>

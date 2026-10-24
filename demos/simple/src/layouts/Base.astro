@@ -15,6 +15,7 @@ import "../styles/tokens.css";
 import "../styles/theme.css";
 
 interface Props {
+	chrome?: "host" | "custom" | "blank";
 	title: string;
 	pageTitle?: string | null;
 	description?: string | null;
@@ -30,6 +31,7 @@ interface Props {
 }
 
 const {
+	chrome = "host",
 	title,
 	pageTitle,
 	description,
@@ -139,7 +141,7 @@ const year = new Date().getFullYear();
 	<body>
 		<EmDashBodyStart page={pageCtx} />
 		<a href="#main" class="skip-link">Skip to content</a>
-		<header class="site-header">
+		{chrome === "host" ? <header class="site-header">
 			<div class="frame site-header__inner">
 				<a href="/" class="brand">
 					{
@@ -205,7 +207,8 @@ const year = new Date().getFullYear();
 							inputClass="site-search-input"
 							resultsClass="site-search-results"
 							resultClass="site-search-result"
-							collections={["posts", "pages"]}
+							collections={["posts", "pages", "puck_pages"]}
+                            routeMap={{ puck_pages: "/visual/:path" }}
 						/>
 						<kbd class="site-search__kbd" aria-hidden="true"
 							><span dir="ltr">⌘K</span></kbd
@@ -237,11 +240,12 @@ const year = new Date().getFullYear();
 					}
 				</div>
 			</div>
-		</header>
+		</header> : chrome === "custom" ? <slot name="site-header" /> : null}
 		<script is:inline>
 			// Inline, so the height is set before the browser scrolls to a URL fragment
 			(function () {
 				var header = document.querySelector(".site-header");
+				if (!header) return;
 				function setHeight() {
 					document.documentElement.style.setProperty(
 						"--header-height",
@@ -257,7 +261,7 @@ const year = new Date().getFullYear();
 			<slot />
 		</main>
 
-		<footer class="site-footer band">
+		{chrome === "host" ? <footer class="site-footer band">
 			<div class="frame site-footer__grid">
 				<div class="site-footer__brand">
 					<a href="/" class="brand">
@@ -402,7 +406,7 @@ const year = new Date().getFullYear();
 					</div>
 				</div>
 			</div>
-		</footer>
+		</footer> : chrome === "custom" ? <slot name="site-footer" /> : null}
 
 		<script>
 			// Theme switcher

@@ -1,0 +1,27 @@
+---
+import type { AstroComponentFactory } from "astro/runtime/server/index.js";
+import { pluginBlockComponents } from "virtual:emdash/block-components";
+import { formIdentifier } from "../core/structured.js";
+
+export const prerender = false;
+Astro.response.headers.set("Cache-Control", "no-store");
+Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
+Astro.response.headers.set("Content-Security-Policy", "frame-ancestors 'self'");
+let formId = "";
+try { formId = formIdentifier(Astro.params.id); } catch { Astro.response.status = 400; }
+const FormEmbed = pluginBlockComponents["emdash-form"] as AstroComponentFactory | undefined;
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><title>EmDash form</title></head>
+<body><main>
+	{FormEmbed && formId && <FormEmbed node={{ formId }} />}
+	<p class="unavailable" role="status">This form is unavailable. The site needs the EmDash Forms plugin and an active form with this ID.</p>
+</main></body></html>
+<style>
+	body { font-family: system-ui, sans-serif; margin: 0; color: #172033; background: #fff; padding: 1rem; }
+	main:has(form) > .unavailable { display: none; }
+	:global(.ec-form-field) { margin-block-end: 1rem; }
+	:global(.ec-form-label) { display: block; margin-block-end: .25rem; }
+	:global(.ec-form-input) { box-sizing: border-box; max-width: 100%; font: inherit; padding: .5rem; }
+	:global(.ec-form-submit) { font: inherit; padding: .5rem 1rem; }
+</style>

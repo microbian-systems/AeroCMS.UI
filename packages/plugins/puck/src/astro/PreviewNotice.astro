@@ -1,0 +1,14 @@
+---
+import type { VisualPreview } from "./preview.js";
+interface Props { preview: VisualPreview }
+const { preview } = Astro.props;
+---
+<aside aria-label="Draft preview" class="puck-preview-notice">
+  <strong>Saved draft preview</strong>
+  <span>{preview.sharedDrafts ? "Includes saved header, footer and theme drafts." : "Uses published headers, footers and global theme."} Menus use current EmDash items. Nothing is published by previewing.</span>
+  <a href="/_emdash/admin/plugins/plugin-puck/pages">Back to Visual pages</a>
+</aside>
+<style>
+  .puck-preview-notice { display:flex; flex-wrap:wrap; gap:.5rem 1rem; padding:1rem; background:#172033; color:#fff; font:14px/1.5 system-ui; }
+  .puck-preview-notice a { color:#fff; text-decoration:underline; }
+</style>

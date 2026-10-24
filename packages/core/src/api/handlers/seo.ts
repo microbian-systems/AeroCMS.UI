@@ -12,6 +12,7 @@ import type { ApiResult } from "../types.js";
 
 /** Raw content data for sitemap generation — the route builds the actual URLs */
 export interface SitemapContentEntry {
+	canonical?: string | null;
 	/** Content ID (ULID) */
 	id: string;
 	/** Content slug, or null when the entry has no slug */
@@ -241,6 +242,7 @@ export async function handleSitemapData(
 					published_at: string | null;
 					locale: string;
 					translation_group: string | null;
+					seo_canonical: string | null;
 					seo_image: string | null;
 					on_page: number | string;
 				}>`
@@ -251,7 +253,7 @@ export async function handleSitemapData(
 						LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}
 					)
 					SELECT c.slug, c.id, c.updated_at, c.published_at, c.locale, c.translation_group,
-						s.seo_image,
+						s.seo_image, s.seo_canonical,
 						CASE WHEN c.id IN (SELECT id FROM page) THEN 1 ELSE 0 END AS on_page
 					${from}
 					AND (
@@ -272,6 +274,7 @@ export async function handleSitemapData(
 						locale: row.locale,
 						translationGroup: row.translation_group,
 						image: row.seo_image ?? null,
+						...(row.seo_canonical ? { canonical: row.seo_canonical } : {}),
 					};
 					(Number(row.on_page) === 1 ? entries : translations).push(entry);
 				}

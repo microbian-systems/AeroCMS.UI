@@ -1,0 +1,18 @@
+---
+import type { PuckExtensions } from "../core/extensions.js";
+import { entryFieldDocument } from "../core/field-content.js";
+import type { PageTheme } from "../core/theme.js";
+import PuckContent from "./PuckContent.astro";
+
+interface Props {
+	entry: { data: object };
+	field: string;
+	extensions?: PuckExtensions;
+	theme?: PageTheme | null;
+	bindingFields?: string[];
+}
+
+const document = entryFieldDocument(Astro.props.entry, Astro.props.field, Astro.props.extensions, Astro.props.bindingFields);
+---
+
+{document && <PuckContent document={document} extensions={Astro.props.extensions} theme={Astro.props.theme} />}

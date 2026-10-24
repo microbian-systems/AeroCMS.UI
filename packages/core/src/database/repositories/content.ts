@@ -1670,18 +1670,28 @@ export class ContentRepository {
 	/**
 	 * Delete content (soft delete - moves to trash)
 	 */
-	async delete(type: string, id: string): Promise<boolean> {
+	async delete(
+		type: string,
+		id: string,
+		expectedRevision?: ContentRevisionPrecondition,
+	): Promise<boolean> {
+		const existing = await this.findById(type, id);
+		if (!existing) return false;
+		assertRevisionPrecondition(existing, expectedRevision);
 		const tableName = getTableName(type);
 		const now = new Date().toISOString();
 
 		const result = await sql`
 			UPDATE ${sql.ref(tableName)}
-			SET deleted_at = ${now}
+			SET deleted_at = ${now}, updated_at = ${now}, version = version + 1
 			WHERE id = ${id}
 			AND deleted_at IS NULL
+			AND version = ${existing.version}
+			AND updated_at = ${existing.updatedAt}
 		`.execute(this.db);
 
 		const changed = (result.numAffectedRows ?? 0n) > 0n;
+		if (!changed) throw new ContentMutationConflictError("Content changed while deleting");
 		if (changed) {
 			invalidateCollectionCache(type);
 		}
@@ -1741,16 +1751,26 @@ export class ContentRepository {
 	 * NOT_TRASHED). The `AND deleted_at IS NOT NULL` clause is the safety net
 	 * that prevents permanent delete from bypassing the trash workflow.
 	 */
-	async permanentDelete(type: string, id: string): Promise<boolean> {
+	async permanentDelete(
+		type: string,
+		id: string,
+		expectedRevision?: ContentRevisionPrecondition,
+	): Promise<boolean> {
+		const existing = await this.findByIdIncludingTrashed(type, id);
+		if (!existing?.deletedAt) return false;
+		assertRevisionPrecondition(existing, expectedRevision);
 		const tableName = getTableName(type);
 
 		const result = await sql`
 			DELETE FROM ${sql.ref(tableName)}
 			WHERE id = ${id}
 			AND deleted_at IS NOT NULL
+			AND version = ${existing.version} AND updated_at = ${existing.updatedAt}
 		`.execute(this.db);
 
 		const changed = (result.numAffectedRows ?? 0n) > 0n;
+		if (!changed)
+			throw new ContentMutationConflictError("Content changed while permanently deleting");
 		if (changed) invalidateCollectionCache(type);
 		return changed;
 	}

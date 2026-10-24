@@ -11,7 +11,7 @@ const query = Astro.url.searchParams.get("q")?.trim() || "";
 // results, and handles tokenization/stemming. Templates that grep all
 // post bodies in JS quickly become unusable past a few hundred posts.
 const { items: results, nextCursor } = query
-	? await search(query, { collections: ["posts"], limit: 30 })
+	? await search(query, { collections: ["posts", "pages", "puck_pages"], limit: 30 })
 	: { items: [], nextCursor: undefined };
 
 function escapeHtml(text: string) {
@@ -32,7 +32,7 @@ const rows = results.map((result) => {
 		result.snippet?.replaceAll("<mark>", "").replaceAll("</mark>", "") ===
 		escapeHtml(title);
 	return {
-		path: `/posts/${result.slug ?? result.id}`,
+		path: result.url ?? `/${result.collection === "puck_pages" ? "visual" : result.collection}/${result.slug ?? result.id}`,
 		title,
 		titleHtml: snippetIsTitle ? result.snippet : undefined,
 		snippet: snippetIsTitle ? undefined : result.snippet,
@@ -46,7 +46,7 @@ const countLabel = nextCursor
 
 <Base
 	title={query ? `Search: ${query}` : "Search"}
-	description="Search blog posts"
+	description="Search pages and posts"
 >
 	<header class="band intro">
 		<div class="frame">
@@ -56,10 +56,10 @@ const countLabel = nextCursor
 				method="get"
 				action="/search"
 				role="search"
-				aria-label="Posts"
+				aria-label="Pages and posts"
 				class="search-form"
 			>
-				<label for="search-query" class="sr-only">Search posts</label>
+				<label for="search-query" class="sr-only">Search pages and posts</label>
 				<div class="search-field">
 					<svg
 						class="search-field__icon"
@@ -79,7 +79,7 @@ const countLabel = nextCursor
 						type="search"
 						name="q"
 						value={query}
-						placeholder="Search posts"
+						placeholder="Search pages and posts"
 						autofocus={!query}
 					/>
 					<button type="submit" class="btn search-field__submit">Search</button>

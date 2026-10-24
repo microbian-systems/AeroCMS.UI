@@ -1,0 +1,64 @@
+{
+	"name": "@emdash-cms/plugin-puck",
+	"version": "0.1.0",
+	"description": "Native Puck visual pages and JSON field editor for EmDash",
+	"type": "module",
+	"license": "MIT",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.mts",
+			"import": "./dist/index.mjs"
+		},
+		"./admin": "./src/admin/index.tsx",
+		"./integration": "./src/astro/integration.ts",
+		"./astro": "./src/astro/index.ts",
+		"./document": {
+			"types": "./dist/core/document.d.mts",
+			"import": "./dist/core/document.mjs"
+		},
+		"./fields": {
+			"types": "./dist/core/field-transfer.d.mts",
+			"import": "./dist/core/field-transfer.mjs"
+		},
+		"./render": "./src/components/Renderer.tsx",
+		"./extensions": {
+			"types": "./dist/core/extensions.d.mts",
+			"import": "./dist/core/extensions.mjs"
+		},
+		"./api": "./src/astro/api.ts"
+	},
+	"files": [
+		"dist",
+		"src",
+		"*.md"
+	],
+	"scripts": {
+		"build": "tsdown src/index.ts src/core/document.ts src/core/field-transfer.ts src/core/extensions.ts --format esm --dts --clean",
+		"typecheck": "tsgo --noEmit",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"kysely": "catalog:",
+		"@emdash-cms/auth": "workspace:*",
+		"@cloudflare/kumo": "catalog:",
+		"@puckeditor/core": "0.23.0",
+		"sanitize-html": "2.17.1",
+		"zod": "catalog:"
+	},
+	"peerDependencies": {
+		"@lingui/react": "catalog:",
+		"astro": "catalog:",
+		"emdash": "workspace:^1.3.1",
+		"react": "catalog:",
+		"react-dom": "catalog:"
+	},
+	"devDependencies": {
+		"@astrojs/check": "catalog:",
+		"@types/react": "catalog:",
+		"@types/react-dom": "catalog:",
+		"@types/sanitize-html": "2.16.0",
+		"tsdown": "catalog:",
+		"vitest": "catalog:",
+		"@lingui/core": "catalog:"
+	}
+}

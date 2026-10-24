@@ -1,0 +1,7 @@
+---
+import { resolveVisualPreview } from "@emdash-cms/plugin-puck/astro";
+import PageShell from "./PageShell.astro";
+const preview = await resolveVisualPreview(Astro);
+if (preview instanceof Response) return preview;
+---
+<PageShell page={preview.page} preview={preview} />

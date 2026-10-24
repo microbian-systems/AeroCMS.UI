@@ -1,0 +1,28 @@
+---
+import { PuckContent, resolveVisualPath, getSharedSiteSections, visualSeo } from "./index.js";
+const { page, redirect } = await resolveVisualPath(Astro.locals, Astro.url);
+if (redirect) {
+	const response = Astro.redirect(redirect, 301);
+	response.headers.set("Cache-Control", "no-store");
+	return response;
+}
+Astro.response.headers.set("Cache-Control", "no-store");
+if (!page) Astro.response.status = 404;
+const meta = page ? visualSeo(page, Astro.url) : null;
+const sections = page?.shell === "shared" ? await getSharedSiteSections(Astro.locals, Astro.url) : null;
+---
+<!doctype html>
+<html lang="en">
+	<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><title>{meta?.title ?? "Page not found"}</title><meta name="description" content={meta?.description} />
+        {meta?.canonical && <link rel="canonical" href={meta.canonical} />}
+        {meta?.robots && <meta name="robots" content={meta.robots} />}
+        <meta property="og:title" content={meta?.ogTitle} /><meta property="og:description" content={meta?.ogDescription} />
+        {meta?.canonical && <meta property="og:url" content={meta.canonical} />}
+        {meta?.ogImage && <meta property="og:image" content={meta.ogImage} />}
+        <meta name="twitter:card" content={meta?.ogImage ? "summary_large_image" : "summary"} /></head>
+	<body>
+		{sections?.header && <header><PuckContent document={sections.header} /></header>}
+		<main>{page ? <PuckContent document={page.document} /> : <h1>Page not found</h1>}</main>
+		{sections?.footer && <footer><PuckContent document={sections.footer} /></footer>}
+	</body>
+</html>

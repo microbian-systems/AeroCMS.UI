@@ -26,7 +26,7 @@ import { getSiteSettingsWithDb } from "#settings/index.js";
 
 import { getI18nConfig, isI18nEnabled } from "../../i18n/config.js";
 import { resolveLocalizedContentRoutePath } from "../../i18n/resolve.js";
-import { buildSeoImageUrl } from "../../seo/media-url.js";
+import { buildSeoImageUrl, resolveSeoCanonicalUrl, safeDiscoveryUrl } from "../../seo/media-url.js";
 import { parseCollectionSitemapName } from "../../seo/sitemap-name.js";
 
 export const prerender = false;
@@ -134,7 +134,20 @@ export const GET: APIRoute = async ({ params, locals, url }) => {
 				locale: entry.locale,
 				trailingSlash: virtualConfig?.trailingSlash,
 			});
-			const absolute = absolutePath === null ? null : `${siteUrl}${absolutePath}`;
+			let absolute = absolutePath === null ? null : `${siteUrl}${absolutePath}`;
+			if (entry.canonical && absolutePath !== null) {
+				try {
+					const safe =
+						safeDiscoveryUrl(entry.canonical) ??
+						(!entry.canonical.includes(":")
+							? safeDiscoveryUrl(resolveSeoCanonicalUrl(entry.canonical, siteUrl))
+							: null);
+					const canonical = safe ? new URL(safe, siteUrl) : null;
+					absolute = canonical?.origin === new URL(siteUrl).origin ? canonical.href : null;
+				} catch {
+					absolute = null;
+				}
+			}
 			urlByEntry.set(entry.id, absolute);
 			return absolute;
 		};

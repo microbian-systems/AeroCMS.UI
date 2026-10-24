@@ -46,6 +46,7 @@ import type {
 	RelationWithUsage,
 } from "../lib/api/relations.js";
 import { fetchBlockTypes } from "../lib/api/schema.js";
+import { usePluginAdmins } from "../lib/plugin-context.js";
 import { singularize } from "../lib/singularize.js";
 import { cn, slugifyIdentifier } from "../lib/utils";
 import { AllowedTypesEditor } from "./AllowedTypesEditor";
@@ -164,6 +165,8 @@ interface RepeaterSubFieldState {
 }
 
 interface FieldFormState {
+	widget: string;
+	widgetOptions: Record<string, unknown>;
 	/** `relation` is the relationship being made for a reference field, which
 	 * the dialog returns from once it exists. */
 	step: "type" | "config" | "relation";
@@ -200,6 +203,8 @@ interface FieldFormState {
 function getInitialFormState(field?: SchemaField): FieldFormState {
 	if (field) {
 		return {
+			widget: field.widget ?? "",
+			widgetOptions: field.options ?? {},
 			step: "config",
 			selectedType: field.type,
 			slug: field.slug,
@@ -240,6 +245,8 @@ function getInitialFormState(field?: SchemaField): FieldFormState {
 		};
 	}
 	return {
+		widget: "",
+		widgetOptions: {},
 		step: "type",
 		selectedType: null,
 		slug: "",
@@ -284,6 +291,15 @@ export function FieldEditor({
 }: FieldEditorProps) {
 	const { t } = useLingui();
 	const [formState, setFormState] = React.useState(() => getInitialFormState(field));
+	const pluginAdmins = usePluginAdmins();
+	const widgetSettings = Object.entries(pluginAdmins).flatMap(([pluginId, plugin]) =>
+		Object.entries(plugin.fieldSettings ?? {})
+			.filter(([, setting]) => setting.fieldTypes.includes(formState.selectedType ?? ""))
+			.map(([name, setting]) => ({ ...setting, value: `${pluginId}:${name}` })),
+	);
+	const WidgetSettings = widgetSettings.find(
+		(setting) => setting.value === formState.widget,
+	)?.render;
 	const [refError, setRefError] = React.useState(false);
 	// The relationship this dialog just made. The relations query refetches
 	// after it, but the picker names it before that answer arrives.
@@ -504,6 +520,7 @@ export function FieldEditor({
 		setFormState((prev) => ({
 			...prev,
 			selectedType: type,
+			...(prev.selectedType !== type ? { widget: "", widgetOptions: {} } : {}),
 			step: "config",
 			...(type === "blocks"
 				? { required: false, unique: false, searchable: false, indexed: false }
@@ -630,6 +647,8 @@ export function FieldEditor({
 		const isIndexableType = isIndexableFieldType(selectedType);
 
 		const input: CreateFieldInput = {
+			widget: formState.widget,
+			options: formState.widgetOptions,
 			slug,
 			label,
 			type: selectedType,
@@ -641,7 +660,7 @@ export function FieldEditor({
 		};
 
 		if (selectedType === "image") {
-			const widgetOptions: Record<string, unknown> = { ...field?.options };
+			const widgetOptions: Record<string, unknown> = { ...formState.widgetOptions };
 			delete widgetOptions.darkVariant;
 			if (formState.darkVariant) widgetOptions.darkVariant = true;
 			input.options = widgetOptions;
@@ -892,6 +911,34 @@ export function FieldEditor({
 						)}
 
 						{/* Type-specific validation */}
+						{(widgetSettings.length > 0 || formState.widget) && (
+							<div className="grid gap-3">
+								<Select
+									label={t`Field editor`}
+									value={formState.widget}
+									onValueChange={(value) => setField("widget", value ?? "")}
+									disabled={isSaving}
+									items={[
+										{ label: t`Default editor`, value: "" },
+										...(formState.widget &&
+										!widgetSettings.some((setting) => setting.value === formState.widget)
+											? [{ label: formState.widget, value: formState.widget }]
+											: []),
+										...widgetSettings.map((setting) => ({
+											label: setting.label,
+											value: setting.value,
+										})),
+									]}
+								/>
+								{WidgetSettings && (
+									<WidgetSettings
+										options={formState.widgetOptions}
+										onChange={(next) => setField("widgetOptions", next)}
+										disabled={isSaving}
+									/>
+								)}
+							</div>
+						)}
 						{(selectedType === "string" || selectedType === "text" || selectedType === "slug") && (
 							<div className="space-y-4">
 								<h4 className="font-medium text-sm">{t`Validation`}</h4>

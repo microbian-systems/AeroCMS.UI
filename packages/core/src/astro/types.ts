@@ -382,7 +382,11 @@ export interface EmDashHandlers {
 		},
 	) => Promise<HandlerResponse>;
 
-	handleContentDelete: (collection: string, id: string) => Promise<HandlerResponse>;
+	handleContentDelete: (
+		collection: string,
+		id: string,
+		options?: { _rev?: string },
+	) => Promise<HandlerResponse>;
 
 	// Trash handlers
 	handleContentListTrashed: (
@@ -390,9 +394,17 @@ export interface EmDashHandlers {
 		params?: { cursor?: string; page?: number; limit?: number; locale?: string },
 	) => Promise<HandlerResponse>;
 
-	handleContentRestore: (collection: string, id: string) => Promise<HandlerResponse>;
+	handleContentRestore: (
+		collection: string,
+		id: string,
+		options?: { _rev?: string },
+	) => Promise<HandlerResponse>;
 
-	handleContentPermanentDelete: (collection: string, id: string) => Promise<HandlerResponse>;
+	handleContentPermanentDelete: (
+		collection: string,
+		id: string,
+		options?: { _rev?: string },
+	) => Promise<HandlerResponse>;
 
 	handleContentCountTrashed: (
 		collection: string,
@@ -413,6 +425,7 @@ export interface EmDashHandlers {
 		id: string,
 		options?: {
 			publishedAt?: string;
+			seo?: ContentSeoInput;
 			requireScheduledDue?: boolean;
 			expectedScheduledAt?: string;
 			_rev?: string;

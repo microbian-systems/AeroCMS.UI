@@ -1,0 +1,13 @@
+---
+import { resolveVisualPath } from "@emdash-cms/plugin-puck/astro";
+import PageShell from "./PageShell.astro";
+const { page, redirect } = await resolveVisualPath(Astro.locals, Astro.url);
+if (redirect && !(Astro.url.pathname.startsWith("/visual/") && page?.path?.startsWith("/pages/"))) {
+	const response = Astro.redirect(redirect, 301);
+	response.headers.set("Cache-Control", "no-store");
+	return response;
+}
+if (!page) Astro.response.status = 404;
+Astro.response.headers.set("Cache-Control", "no-store");
+---
+<PageShell page={page} />

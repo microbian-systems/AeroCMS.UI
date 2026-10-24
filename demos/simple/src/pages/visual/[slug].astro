@@ -1,0 +1,19 @@
+---
+import { resolveVisualPage } from "@emdash-cms/plugin-puck/astro";
+import PageShell from "../../puck/PageShell.astro";
+const { page, redirect } = await resolveVisualPage(
+	Astro.locals,
+	Astro.params.slug ?? "",
+	Astro.url,
+);
+if (redirect && !page?.path?.startsWith("/pages/")) {
+	const response = Astro.redirect(redirect, 301);
+	response.headers.set("Cache-Control", "no-store");
+	return response;
+}
+if (!page) Astro.response.status = 404;
+// Visual pages are mutable; avoid retaining a published snapshot after unpublish.
+Astro.response.headers.set("Cache-Control", "no-store");
+---
+
+<PageShell page={page} />

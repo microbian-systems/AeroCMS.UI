@@ -1,0 +1,40 @@
+---
+import { Renderer } from "../components/Renderer.js";
+import "../components/content.css";
+import type { PuckExtensions } from "../core/extensions.js";
+import type { PageTheme } from "../core/theme.js";
+import { resolvePublicMedia } from "./public-media.js";
+import { siteRuntime } from "./site-runtime.js";
+import { getDb } from "emdash/runtime";
+interface Props {
+	extensions?: PuckExtensions;
+	document: unknown;
+	theme?: PageTheme | null;
+}
+const document = await resolvePublicMedia(
+	Astro.props.document,
+	{
+		db: Astro.locals.emdash?.db ?? getDb,
+		getPublicMediaUrl: Astro.locals.emdash?.getPublicMediaUrl,
+	},
+	Astro.props.extensions,
+);
+const runtime = await siteRuntime(document, Astro.locals, Astro.request, Astro.props.extensions, Astro.props.theme);
+---
+
+<Renderer runtime={runtime} document={document} extensions={Astro.props.extensions} />
+
+<script>
+	import { enhanceNavigation } from "../components/navigation-behavior.js";
+	import { enhanceTabs } from "../components/tabs.js";
+	function initializeTabs() {
+		for (const root of document.querySelectorAll<HTMLElement>(".puck-navigation")) enhanceNavigation(root);
+		for (const root of document.querySelectorAll<HTMLElement>(".puck-tabs")) {
+			if (root.dataset.enhanced) continue;
+			enhanceTabs(root);
+			root.dataset.enhanced = "true";
+		}
+	}
+	initializeTabs();
+	document.addEventListener("astro:page-load", initializeTabs);
+</script>

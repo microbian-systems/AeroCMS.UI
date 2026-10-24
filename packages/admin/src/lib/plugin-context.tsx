@@ -17,6 +17,19 @@ export interface PluginAdminModule {
 	widgets?: Record<string, React.ComponentType>;
 	pages?: Record<string, React.ComponentType>;
 	fields?: Record<string, React.ComponentType>;
+	/** Field-definition controls supplied by a trusted native widget. */
+	fieldSettings?: Record<
+		string,
+		{
+			label: string;
+			fieldTypes: readonly string[];
+			render: React.ComponentType<{
+				options: Record<string, unknown>;
+				onChange: (options: Record<string, unknown>) => void;
+				disabled?: boolean;
+			}>;
+		}
+	>;
 	contentEditorPanels?: readonly ContentEditorPanelExtension[];
 	/** Columns contributed to active content collection lists by a trusted plugin. */
 	contentListColumns?: readonly ContentListColumnExtension[];

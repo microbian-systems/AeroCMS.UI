@@ -3,6 +3,17 @@ import { describe, expect, it } from "vitest";
 import { buildLiveSearchResultUrl } from "../../../src/components/live-search-routing.js";
 
 describe("buildLiveSearchResultUrl", () => {
+	it("uses safe canonical addresses and rejects executable or ambiguous destinations", () => {
+		const result = { collection: "pages", id: "id", slug: "about" };
+		expect(buildLiveSearchResultUrl({ ...result, url: "/company/about" })).toBe("/company/about");
+		for (const url of [
+			"javascript:alert(1)",
+			"//evil.example",
+			"/\\evil.example",
+			"https://user:pass@example.com",
+		])
+			expect(buildLiveSearchResultUrl({ ...result, url })).toBe("/pages/about");
+	});
 	it("uses the default collection URL when no route template exists", () => {
 		expect(
 			buildLiveSearchResultUrl({

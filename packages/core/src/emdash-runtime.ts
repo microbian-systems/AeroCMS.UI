@@ -4119,7 +4119,7 @@ export class EmDashRuntime {
 		return hydrated;
 	}
 
-	async handleContentDelete(collection: string, id: string) {
+	async handleContentDelete(collection: string, id: string, options: { _rev?: string } = {}) {
 		// Run beforeDelete hooks (trusted plugins)
 		if (this.hooks.hasHooks("content:beforeDelete")) {
 			const { allowed } = await this.hooks.runContentBeforeDelete(id, collection);
@@ -4137,7 +4137,7 @@ export class EmDashRuntime {
 		const policyRejectionRevision = await this.getScheduledPolicyRejectionRevision(collection, id);
 
 		// Delete the content
-		const result = await handleContentDelete(this.db, collection, id);
+		const result = await handleContentDelete(this.db, collection, id, options);
 		if (result.success) {
 			await this.clearScheduledPolicyRejection(collection, result.data.id, policyRejectionRevision);
 			await this.refreshContentUsageAfterSuccessfulWrite(collection, [result.data.id]);
@@ -4189,9 +4189,13 @@ export class EmDashRuntime {
 		return result;
 	}
 
-	async handleContentPermanentDelete(collection: string, id: string) {
+	async handleContentPermanentDelete(
+		collection: string,
+		id: string,
+		options: { _rev?: string } = {},
+	) {
 		const policyRejectionRevision = await this.getScheduledPolicyRejectionRevision(collection, id);
-		const result = await handleContentPermanentDelete(this.db, collection, id);
+		const result = await handleContentPermanentDelete(this.db, collection, id, options);
 		if (result.success) {
 			await this.clearScheduledPolicyRejection(collection, result.data.id, policyRejectionRevision);
 			await this.deleteContentUsageAfterSuccessfulPermanentDelete(collection, result.data.id);
@@ -4606,6 +4610,7 @@ export class EmDashRuntime {
 		id: string,
 		options: {
 			publishedAt?: string;
+			seo?: ContentWriteInput["seo"];
 			requireScheduledDue?: boolean;
 			expectedScheduledAt?: string;
 			_rev?: string;

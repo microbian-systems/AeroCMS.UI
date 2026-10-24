@@ -35,9 +35,44 @@ export interface Post {
   terms?: Record<string, TaxonomyTerm[]>;
 }
 
+export interface PuckPage {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  description?: string;
+  document: unknown;
+  routing?: unknown;
+  site_shell?: string;
+  search_text?: string;
+  page_seo?: unknown;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
+export interface PuckSiteSection {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  document: unknown;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 declare module "emdash" {
   interface EmDashCollections {
     pages: Page;
     posts: Post;
+    puck_pages: PuckPage;
+    puck_site_sections: PuckSiteSection;
   }
 }

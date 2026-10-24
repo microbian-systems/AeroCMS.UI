@@ -1,0 +1,16 @@
+---
+import { getSharedSiteSections, PuckContent, PreviewNotice, visualSeo } from "@emdash-cms/plugin-puck/astro";
+import type { PageDraft, VisualPreview } from "@emdash-cms/plugin-puck/astro";
+import Base from "../layouts/Base.astro";
+interface Props { page: PageDraft | null; preview?: VisualPreview }
+const { page, preview } = Astro.props;
+const sections = preview?.sections ?? (page?.shell === "shared" ? await getSharedSiteSections(Astro.locals, Astro.url) : null);
+const meta = page ? visualSeo(page, Astro.url, !!preview) : null;
+const chrome = page?.shell === "shared" ? "custom" : page?.shell === "blank" ? "blank" : "host";
+---
+<Base title={meta?.title ?? "Page not found"} pageTitle={meta?.ogTitle ?? page?.title} description={meta?.description} image={meta?.ogImage} canonical={meta?.canonical} chrome={chrome} robots={meta?.robots}>
+  <Fragment slot="site-header">{sections?.header && <header data-puck-site="header"><PuckContent document={sections.header} theme={preview?.theme} /></header>}</Fragment>
+  {preview && <PreviewNotice preview={preview} />}
+  {page ? <PuckContent document={page.document} theme={preview?.theme} /> : <h1>Page not found</h1>}
+  <Fragment slot="site-footer">{sections?.footer && <footer data-puck-site="footer"><PuckContent document={sections.footer} theme={preview?.theme} /></footer>}</Fragment>
+</Base>
